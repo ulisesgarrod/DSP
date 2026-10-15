@@ -256,6 +256,13 @@ void processaudio_callback(void) {
 	static int pntro = 0;
 	static float buffer[9]={0};
   ///////////////////////////////////////////////////
+
+  ///////// Para filtro FIR 51 coeficientes /////////
+  	const float *fir = h;
+	static float ValTot = 0.0f;
+	static int pntro = 0;
+	static float buffer[N-1]={0};
+  ///////////////////////////////////////////////////
 	// Otherwise, perform our C-based block processing here!
 	for (int i = 0; i < AUDIO_BLOCK_SIZE; i++) {
 
@@ -270,11 +277,12 @@ void processaudio_callback(void) {
     //Bypass
 		//audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
 
-    //Filtro paso bajo
+    //Filtro paso bajo//////////////////////////////////////////////////////////////////////////
     /*audiochannel_0_right_out[i] = 0.5*(audiochannel_0_right_in[i]+ValAnt);
 		ValAnt= audiochannel_0_right_in[i];*/
+	////////////////////////////////////////////////////////////////////////////////////////////
 
-    //Filtro CIC de 10 coeficientes
+    //Filtro CIC de 10 coeficientes/////////////////////////////////////////////////////////////
 		/*ValTot= audiochannel_0_right_in[i];
 		for(int j=0; j<9; j++){
 			ValTot += buffer[j];
@@ -284,6 +292,24 @@ void processaudio_callback(void) {
 
 		buffer[pntro] = audiochannel_0_right_in[i];
 		pntro = (pntro+1) % 9;*/
+	////////////////////////////////////////////////////////////////////////////////////////////
+
+	//Filtro FIR de 51 coeficientes/////////////////////////////////////////////////////////////
+		/*ValTot= fir[0]*audiochannel_0_right_in[i];
+		int pntro_fir = pntro;
+		for(int j=0; j<N-1; j++){
+			pntro_fir--;
+
+			 if (pntro_fir < 0) {
+						pntro_fir = 50 - 1; }
+
+			ValTot += fir[pntro_fir]*buffer[j];
+		}
+
+		audiochannel_0_right_out[i] = ValTot;
+
+		buffer[pntro] = audiochannel_0_right_in[i];
+		pntro = (pntro +1) % (N-1);*/
 
     ////////////////////////////////////////////////////////////////////////////////////////////
 		/* Below are some additional examples of how to receive audio from the various input buffers
