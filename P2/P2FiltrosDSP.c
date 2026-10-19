@@ -248,20 +248,20 @@ void processaudio_callback(void) {
 	}
 
   ///////// Para filtro CIC 10 coeficientes /////////
-  static float ValAnt = 0.0f;
+  //static float ValAnt = 0.0f;
   ///////////////////////////////////////////////////
-  
+
   ///////// Para filtro CIC 10 coeficientes /////////
-	static float ValTot = 0.0f;
+	/*static float ValTot = 0.0f;
 	static int pntro = 0;
-	static float buffer[9]={0};
+	static float buffer[9]={0};*/
   ///////////////////////////////////////////////////
 
   ///////// Para filtro FIR 51 coeficientes /////////
-  	const float *fir = h;
+  	/*const float *fir = h;
 	static float ValTot = 0.0f;
 	static int pntro = 0;
-	static float buffer[N-1]={0};
+	static float buffer[N-1]={0};*/
   ///////////////////////////////////////////////////
 	// Otherwise, perform our C-based block processing here!
 	for (int i = 0; i < AUDIO_BLOCK_SIZE; i++) {
