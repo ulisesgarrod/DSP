@@ -1,2 +1,11 @@
 ARTA Setup
 <img width="1134" height="826" alt="{92C04448-1A62-49C5-88EB-1434F7948ACF}" src="https://github.com/user-attachments/assets/6e9c3758-9d2d-4132-8764-39625cdfa42e" />
+
+LowPass Filter
+<img width="1137" height="824" alt="{95CDC299-CFCE-4667-9F52-7369791FD744}" src="https://github.com/user-attachments/assets/e02a6c5c-032d-4953-89a1-9c9030581c62" />
+
+10 coefs Filter
+<img width="1134" height="820" alt="{E8DF545A-1994-403A-BB61-A6C0AA768014}" src="https://github.com/user-attachments/assets/105f3cfb-f0a9-4dc5-bc41-8d831e162c06" />
+
+51 coefs Filter
+<img width="1136" height="825" alt="{388E909F-1C46-43D7-BB0B-F61E0970786A}" src="https://github.com/user-attachments/assets/9b2c549b-0103-4eb9-8a13-a08b2d8d52f2" />
