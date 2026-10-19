@@ -247,7 +247,7 @@ void processaudio_callback(void) {
 
 	}
 
-  ///////// Para filtro CIC 10 coeficientes /////////
+  ///////// Para filtro paso bajo ///////////////////
   //static float ValAnt = 0.0f;
   ///////////////////////////////////////////////////
 
