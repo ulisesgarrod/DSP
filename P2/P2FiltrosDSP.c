@@ -301,7 +301,7 @@ void processaudio_callback(void) {
 			pntro_fir--;
 
 			 if (pntro_fir < 0) {
-						pntro_fir = 50 - 1; }
+						pntro_fir = N - 2; }
 
 			ValTot += fir[pntro_fir]*buffer[j];
 		}
