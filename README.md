@@ -10,3 +10,6 @@ LowPass Filter
 
 51 coefs Filter
 <img width="1136" height="825" alt="{388E909F-1C46-43D7-BB0B-F61E0970786A}" src="https://github.com/user-attachments/assets/9b2c549b-0103-4eb9-8a13-a08b2d8d52f2" />
+
+IIR LowPass Filter
+<img width="2520" height="1260" alt="{D51B3972-FB59-4F96-82E4-D3F6F0CAD8E4}" src="https://github.com/user-attachments/assets/a290b69a-47b2-4723-8c78-d5f2db0c805f" />
