@@ -244,6 +244,16 @@ void processaudio_callback(void) {
 
 	}
 
+	const float sos[4][6] = {
+		{1.0000f, -1.9184f, 1.0000f, 1.0000f, -1.9211f, 0.9473f},
+		{1.0000f, -1.9980f, 1.0000f, 1.0000f, -1.9684f, 0.9744f},
+		{1.0000f, -1.9584f, 1.0000f, 1.0000f, -1.9556f, 0.9937f},
+		{1.0000f, -1.9960f, 1.0000f, 1.0000f, -1.9936f, 0.9979f}};
+	const float g[] = {0.8082f, 0.8082f, 0.3854f, 0.3854f, 1.0000f};
+	static float aux[4][2] = {0.0f};
+	const int orden = 4;
+
+
 	// Otherwise, perform our C-based block processing here!
 	const float b[3] = {3.91612666e-003f, 7.83225332e-003f, 3.91612666e-003f};
 	const float a[3] = {1.00000000e+000f, -1.81534108e+000f, 8.31005589e-001f};
@@ -262,6 +272,8 @@ void processaudio_callback(void) {
 		audiochannel_0_left_out[i] = audiochannel_0_left_in[i];
 		//audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
 
+
+		/* Parte 1
 		w[0][0] = a[0]*audiochannel_0_right_in[i] + w[0][2]*-a[2] + w[0][1]*-a[1];
 
 
@@ -283,7 +295,19 @@ void processaudio_callback(void) {
 			w[2][j] = w[1][j];
 			w[1][j] = w[0][j];
 		}
+		*/
 
+		float x = audiochannel_0_right_in[i] * g[0];
+
+		for (int j = 0; j < orden; j++)
+		{
+			float y = sos[j][0]*x+aux[j][0];
+			aux[j][0] = sos[j][1]*x-sos[j][4]*y+aux[j][1];
+			aux[j][1] = sos[j][2]*x-sos[j][5]*y;
+			x = y*g[j + 1];
+		}
+
+		audiochannel_0_right_out[i] = x;
 
 
 		/* Below are some additional examples of how to receive audio from the various input buffers
