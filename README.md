@@ -13,3 +13,6 @@ LowPass Filter
 
 IIR LowPass Filter
 <img width="2520" height="1260" alt="{D51B3972-FB59-4F96-82E4-D3F6F0CAD8E4}" src="https://github.com/user-attachments/assets/a290b69a-47b2-4723-8c78-d5f2db0c805f" />
+
+Filtrado IIR de N secciones de segundo orden SOS
+<img width="1032" height="680" alt="{6203B131-DF43-4D71-B96A-4F85AB070A15}" src="https://github.com/user-attachments/assets/bdb38c19-0a8f-4fda-972d-daa1f91fb35c" />
