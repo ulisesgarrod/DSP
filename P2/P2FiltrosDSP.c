@@ -24,6 +24,7 @@
 // Prototypes for this file
 #include "callback_audio_processing.h"
 
+#include "mis_filtros.h"
 #include "out_imp.h"
 
 /*
@@ -246,23 +247,6 @@ void processaudio_callback(void) {
 				AUDIO_BLOCK_SIZE);
 
 	}
-
-  ///////// Para filtro paso bajo ///////////////////
-  //static float ValAnt = 0.0f;
-  ///////////////////////////////////////////////////
-
-  ///////// Para filtro CIC 10 coeficientes /////////
-	/*static float ValTot = 0.0f;
-	static int pntro = 0;
-	static float buffer[9]={0};*/
-  ///////////////////////////////////////////////////
-
-  ///////// Para filtro FIR 51 coeficientes /////////
-  	/*const float *fir = h;
-	static float ValTot = 0.0f;
-	static int pntro = 0;
-	static float buffer[N-1]={0};*/
-  ///////////////////////////////////////////////////
 	// Otherwise, perform our C-based block processing here!
 	for (int i = 0; i < AUDIO_BLOCK_SIZE; i++) {
 
@@ -274,44 +258,22 @@ void processaudio_callback(void) {
     //El audio izquierdo lo dejamos en bypass
 		audiochannel_0_left_out[i] = audiochannel_0_left_in[i];
 
-    //Bypass
-		//audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
+        //Opcion 0: Bypass
+		audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
 
-    //Filtro paso bajo//////////////////////////////////////////////////////////////////////////
-    /*audiochannel_0_right_out[i] = 0.5*(audiochannel_0_right_in[i]+ValAnt);
-		ValAnt= audiochannel_0_right_in[i];*/
-	////////////////////////////////////////////////////////////////////////////////////////////
 
-    //Filtro CIC de 10 coeficientes/////////////////////////////////////////////////////////////
-		/*ValTot= audiochannel_0_right_in[i];
-		for(int j=0; j<9; j++){
-			ValTot += buffer[j];
-		}
+        // Opción 1: Filtro paso bajo
+		// audiochannel_0_right_out[i] = aplicar_filtro_paso_bajo(audiochannel_0_right_in[i]);
 
-		audiochannel_0_right_out[i] = 0.1*ValTot;
+		// Opción 2: Filtro CIC 10 coeficientes
+		// audiochannel_0_right_out[i] = aplicar_filtro_cic_10(audiochannel_0_right_in[i]);
 
-		buffer[pntro] = audiochannel_0_right_in[i];
-		pntro = (pntro+1) % 9;*/
-	////////////////////////////////////////////////////////////////////////////////////////////
+		// Opción 3: Filtro FIR 51 coeficientes
+		// audiochannel_0_right_out[i] = aplicar_filtro_fir_51(audiochannel_0_right_in[i]);
 
-	//Filtro FIR de 51 coeficientes/////////////////////////////////////////////////////////////
-		/*ValTot= fir[0]*audiochannel_0_right_in[i];
-		int pntro_fir = pntro;
-		for(int j=0; j<N-1; j++){
-			pntro_fir--;
 
-			 if (pntro_fir < 0) {
-						pntro_fir = N - 2; }
+        
 
-			ValTot += fir[pntro_fir]*buffer[j];
-		}
-
-		audiochannel_0_right_out[i] = ValTot;
-
-		buffer[pntro] = audiochannel_0_right_in[i];
-		pntro = (pntro +1) % (N-1);*/
-
-    ////////////////////////////////////////////////////////////////////////////////////////////
 		/* Below are some additional examples of how to receive audio from the various input buffers
 
 		 // Example: Pass audio just from 1/8" (or 1/4" on Audio Project Fin) inputs to outputs
