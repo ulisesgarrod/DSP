@@ -23,6 +23,8 @@
 // Prototypes for this file
 #include "callback_audio_processing.h"
 
+#include "filtros_iir.h"
+
 /*
  *
  * Available Processing Power
@@ -244,22 +246,21 @@ void processaudio_callback(void) {
 
 	}
 
-	const float sos[4][6] = {
-		{1.0000f, -1.9184f, 1.0000f, 1.0000f, -1.9211f, 0.9473f},
-		{1.0000f, -1.9980f, 1.0000f, 1.0000f, -1.9684f, 0.9744f},
-		{1.0000f, -1.9584f, 1.0000f, 1.0000f, -1.9556f, 0.9937f},
-		{1.0000f, -1.9960f, 1.0000f, 1.0000f, -1.9936f, 0.9979f}};
-	const float g[] = {0.8082f, 0.8082f, 0.3854f, 0.3854f, 1.0000f};
+		// Variables para IIR_DF2_N (Parte 2: coeficientes SOS + ganancias g unificados en ba)
+	const float ba[29] = {
+		1.0000f, -1.9184f, 1.0000f, 1.0000f, -1.9211f, 0.9473f,
+		1.0000f, -1.9980f, 1.0000f, 1.0000f, -1.9684f, 0.9744f,
+		1.0000f, -1.9584f, 1.0000f, 1.0000f, -1.9556f, 0.9937f,
+		1.0000f, -1.9960f, 1.0000f, 1.0000f, -1.9936f, 0.9979f,
+		0.8082f, 0.8082f, 0.3854f, 0.3854f, 1.0000f };
 	static float aux[4][2] = {0.0f};
 	const int orden = 4;
 
-
-	// Otherwise, perform our C-based block processing here!
+	// Variables para IIR_DF2_1 (Parte 1)
 	const float b[3] = {3.91612666e-003f, 7.83225332e-003f, 3.91612666e-003f};
 	const float a[3] = {1.00000000e+000f, -1.81534108e+000f, 8.31005589e-001f};
-	const int N = 3;
-	static float ValTot = 0.0f;
-	static float w[N][N]={0};
+	static float w[3][3] = {0.0f};
+
 
 	for (int i = 0; i < AUDIO_BLOCK_SIZE; i++) {
 
@@ -270,44 +271,15 @@ void processaudio_callback(void) {
 		// Default: Pass audio just from 1/8" (or 1/4" on Audio Project Fin) inputs to outputs
 
 		audiochannel_0_left_out[i] = audiochannel_0_left_in[i];
-		//audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
+		// Parte 0 bypass
+        audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
 
 
-		/* Parte 1
-		w[0][0] = a[0]*audiochannel_0_right_in[i] + w[0][2]*-a[2] + w[0][1]*-a[1];
+		// Parte 1 (descomenta esta línea y comenta la de abajo si quieres usar el filtro de 1 sección):
+		// audiochannel_0_right_out[i] = IIR_DF2_1(audiochannel_0_right_in[i], b, a, w);
 
-
-		ValTot = w[0][0]*b[0]+w[1][1]*b[1]+w[2][2]*b[2];
-
-		audiochannel_0_right_out[i] = ValTot;
-
-		int pntro = 0;
-		for(int j=0; j<N-1; j++){
-			pntro--;
-
-			if (pntro <= 0) {
-				pntro = N-1; }
-			w[0][pntro ]=w[0][pntro-1];
-		}
-
-
-		for (int j = 0; j < N; j++) { //Este bucle es para pasar la dimension 1 retraso en el tiempo
-			w[2][j] = w[1][j];
-			w[1][j] = w[0][j];
-		}
-		*/
-
-		float x = audiochannel_0_right_in[i] * g[0];
-
-		for (int j = 0; j < orden; j++)
-		{
-			float y = sos[j][0]*x+aux[j][0];
-			aux[j][0] = sos[j][1]*x-sos[j][4]*y+aux[j][1];
-			aux[j][1] = sos[j][2]*x-sos[j][5]*y;
-			x = y*g[j + 1];
-		}
-
-		audiochannel_0_right_out[i] = x;
+		// Parte 2 (activo ahora mismo: filtro SOS de orden 4):
+		//audiochannel_0_right_out[i] = IIR_DF2_N(audiochannel_0_right_in[i], ba, aux, orden);
 
 
 		/* Below are some additional examples of how to receive audio from the various input buffers
