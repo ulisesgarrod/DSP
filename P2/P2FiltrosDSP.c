@@ -25,7 +25,6 @@
 #include "callback_audio_processing.h"
 
 #include "mis_filtros.h"
-#include "out_imp.h"
 
 /*
  *
