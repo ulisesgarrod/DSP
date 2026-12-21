@@ -8,7 +8,6 @@
 #include <audio_processing/audio_effects_selector.h>
 #include <math.h>
 
-
 // Define your audio system parameters in this file
 #include "common/audio_system_config.h"
 
@@ -24,7 +23,6 @@
 // Prototypes for this file
 #include "callback_audio_processing.h"
 
-#include "out_imp.h"
 #include "filtros_iir.h"
 
 /*
@@ -226,7 +224,7 @@ void processaudio_setup(void) {
  */
 
 // When debugging audio algorithms, helpful to comment out this pragma for more linear single stepping.
-//#pragma optimize_for_speed
+#pragma optimize_for_speed
 void processaudio_callback(void) {
 
 	if (true) {
@@ -247,58 +245,22 @@ void processaudio_callback(void) {
 				AUDIO_BLOCK_SIZE);
 
 	}
-	// Otherwise, perform our C-based block processing here!
 
-
-
-
-	// Coeficientes de los 3 filtros (SOS + ganancias g)
-	const float ba1[29] = {
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9367772290e+00f, 9.3781475929e-01f,
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9459887019e+00f, 9.4703116682e-01f,
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9632418583e+00f, 9.6429356565e-01f,
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9862505871e+00f, 9.8731462021e-01f,
-		2.6222136885e-04f, 2.6222136885e-04f, 2.6222136885e-04f, 2.6222136885e-04f, 1.0000000000e+00f
-	};
-
-	const float ba2[29] = {
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.4568929255e+00f, 5.4455524490e-01f,
-		1.0000000000e+00f, 2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.6486083658e+00f, 7.7935760079e-01f,
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9331885063e+00f, 9.3459157212e-01f,
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.9771745243e+00f, 9.7827325533e-01f,
-		1.6164949099e-01f, 1.6164949099e-01f, 1.6164949099e-01f, 1.6164949099e-01f, 1.0000000000e+00f
-	};
-
-	const float ba3[29] = {
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.3435020629e+00f, 4.5419615397e-01f,
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.4017399331e+00f, 5.1723237045e-01f,
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.5237898734e+00f, 6.4933827386e-01f,
-		1.0000000000e+00f, -2.0000000000e+00f, 1.0000000000e+00f, 1.0000000000e+00f, -1.7193929142e+00f, 8.6105747953e-01f,
-		7.7589693606e-01f, 7.7589693606e-01f, 7.7589693606e-01f, 7.7589693606e-01f, 1.0000000000e+00f
-	};
-
+		// Variables para IIR_DF2_N (Parte 2: coeficientes SOS + ganancias g unificados en ba)
+	const float ba[29] = {
+		1.0000f, -1.9184f, 1.0000f, 1.0000f, -1.9211f, 0.9473f,
+		1.0000f, -1.9980f, 1.0000f, 1.0000f, -1.9684f, 0.9744f,
+		1.0000f, -1.9584f, 1.0000f, 1.0000f, -1.9556f, 0.9937f,
+		1.0000f, -1.9960f, 1.0000f, 1.0000f, -1.9936f, 0.9979f,
+		0.8082f, 0.8082f, 0.3854f, 0.3854f, 1.0000f };
 	static float aux[4][2] = {0.0f};
 	const int orden = 4;
-	static int filtro_actual = 0; // Cambia este valor entre 0, 1 y 2 para elegir el filtro
-	const float *ptr_ba = ba1;
 
-	if (multicore_data->sharc_sam_pb_1_pressed) {
-		filtro_actual = (filtro_actual + 1) < 2 ? (filtro_actual + 1) : 2 ;
-		multicore_data->sharc_sam_pb_1_pressed = 0;
-	}
-	if (multicore_data->sharc_sam_pb_2_pressed) {
-		filtro_actual = (filtro_actual - 1) > 0 ? (filtro_actual - 1) : 0 ;
-		multicore_data->sharc_sam_pb_2_pressed = 0;
-	}
+	// Variables para IIR_DF2_1 (Parte 1)
+	const float b[3] = {3.91612666e-003f, 7.83225332e-003f, 3.91612666e-003f};
+	const float a[3] = {1.00000000e+000f, -1.81534108e+000f, 8.31005589e-001f};
+	static float w[3][3] = {0.0f};
 
-	if (filtro_actual == 0) {
-		ptr_ba = ba1;
-	} else if (filtro_actual == 1) {
-		ptr_ba = ba2;
-	} else {
-		ptr_ba = ba3;
-	}
-	//P3_cero0/src/audio_frameworks/ el 8ch_sam.c
 
 	for (int i = 0; i < AUDIO_BLOCK_SIZE; i++) {
 
@@ -307,14 +269,21 @@ void processaudio_callback(void) {
 		// *******************************************************************************
 
 		// Default: Pass audio just from 1/8" (or 1/4" on Audio Project Fin) inputs to outputs
-    //El audio izquierdo lo dejamos en bypass
+
 		audiochannel_0_left_out[i] = audiochannel_0_left_in[i];
+		// Parte 0 bypass
+        audiochannel_0_right_out[i] = audiochannel_0_right_in[i];
 
-    //Bypass
-		audiochannel_0_right_out[i] = IIR_DF2_N(audiochannel_0_right_in[i], ptr_ba, aux, orden);
 
+		// Parte 1 (descomenta esta línea y comenta la de abajo si quieres usar el filtro de 1 sección):
+		//audiochannel_0_right_out[i] = IIR_DF2_1(audiochannel_0_right_in[i], b, a, w);
 
-    ////////////////////////////////////////////////////////////////////////////////////////////
+		// Parte 2 (activo ahora mismo: filtro SOS de orden 4):
+		//audiochannel_0_right_out[i] = IIR_DF2_N(audiochannel_0_right_in[i], ba, aux, orden);
+
+		// Parte 3 (activo ahora mismo: filtro SOS de orden 4 con selección por botones PB1/PB2):
+		audiochannel_0_right_out[i] = filtrar_con_botones(audiochannel_0_right_in[i]);
+
 
 		/* Below are some additional examples of how to receive audio from the various input buffers
 
