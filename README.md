@@ -19,3 +19,15 @@ Filtrado IIR de N secciones de segundo orden SOS
 
 Paso bajo de los 3 filtros seleccionables por botones
 <img width="1173" height="844" alt="{CE95069B-4B96-48B6-BB91-4AC028BBD1DD}" src="https://github.com/user-attachments/assets/d33069cc-533d-4946-8acf-30fe0b87977a" />
+
+consumo P2, CIC 51
+sharc_core1_cpu_load_mhz_peak	float	43.632	
+
+sin pragma
+sharc_core1_cpu_load_mhz_peak	float	163.608	
+
+consumo P3, apartado 2
+sharc_core1_cpu_load_mhz_peak	float	34.434	
+
+sin pragma
+sharc_core1_cpu_load_mhz_peak	float	37.728	
